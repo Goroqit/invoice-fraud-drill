@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Who Changed the Bank Details? | Cyber Friendly</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0eee8;color:#17241f;font:1rem/1.55 system-ui,sans-serif}main{max-width:46rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1;letter-spacing:-.045em;margin:.65rem 0 1rem}h2{line-height:1.2;margin:.4rem 0}p{margin:.6rem 0}.eyebrow,#progress{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750}.pill{background:#d9e7c6;border-radius:2rem;padding:.25rem .7rem;display:inline-block}.panel{background:#fff;border:1px solid #c3cfc3;border-radius:1rem;padding:clamp(1rem,4vw,1.6rem);margin:1.1rem 0}button{display:block;width:100%;min-height:44px;text-align:left;border:1px solid #718278;border-radius:.55rem;background:white;color:#17241f;padding:.65rem .9rem;margin:.55rem 0;font:inherit;cursor:pointer}button:hover{background:#eef4ea}button:focus-visible{outline:3px solid #95551b;outline-offset:2px}.primary{background:#15392c;color:white;font-weight:750}.primary:hover{background:#275842}#feedback:not(:empty){border-left:4px solid #95551b;padding:.4rem .7rem;margin:.8rem 0}dl{margin:.65rem 0}dt{font-weight:bold}dd{margin:0 0 .4rem}.muted{color:#40534a}
+</style>
+<main>
+  <header>
+    <span class="eyebrow">Cyber Friendly · five-minute team drill</span>
+    <h1>Who changed the bank details?</h1>
+    <p>A regular supplier's invoice is due. Someone has asked to change where the payment goes. What does your team do before anyone pays?</p>
+    <span class="pill">Fictional exercise · no real payment or contact details</span>
+  </header>
+  <section class="panel" aria-label="Scenario">
+    <strong>Practice invoice DEMO-041 · Example Salon Supplies · £240</strong>
+    <p>Ledger reference on file: <strong>TRAINING-ORIGINAL</strong>. Requested replacement: <strong>TRAINING-NEW</strong>. These are labels, not account numbers.</p>
+  </section>
+  <section class="panel" aria-labelledby="question">
+    <p id="progress"></p>
+    <h2 id="question" tabindex="-1"></h2>
+    <div id="choices"></div>
+    <p id="feedback" role="status"></p>
+    <div id="record" hidden>
+      <h3>Example hold record</h3>
+      <dl>
+        <dt>Invoice / decision</dt><dd>DEMO-041 / held, no payment made</dd>
+        <dt>Independent check</dt><dd>Reached the supplier via the contact already on file; they did not confirm a change.</dd>
+        <dt>Owner / next action</dt><dd>Shop manager / keep payment held and investigate before changing the ledger or paying.</dd>
+      </dl>
+      <p>In real life, if the supplier confirms a genuine change, log who confirmed it and when, then follow the normal approval process before changing details or releasing payment.</p>
+      <button id="restart" type="button">Run the drill again</button>
+    </div>
+    <noscript>This drill needs JavaScript. The README has a facilitator-led version.</noscript>
+  </section>
+  <p class="muted">Runs offline. No tracking, saved answers, calls, or payment actions.</p>
+</main>
+<script>
+"use strict";
+const steps = [
+  {
+    question:"What do you do now?",
+    choices:["Pay from the usual account record without checking the request.","Put the payment on hold and tell the shop manager.","Update the ledger now and verify later."],
+    correct:1,
+    retry:"Take the affected payment out of the run first. Neither paying nor changing the ledger resolves the uncertainty."
+  },
+  {
+    question:"How do you check the request?",
+    choices:["Call using the number already on file before this request.","Use a contact number supplied with the change request.","Treat the invoice reference as proof of the change."],
+    correct:0,
+    retry:"Use an independent contact you already trust. An invoice reference or contact supplied with the request is not verification."
+  },
+  {
+    question:"The supplier doesn't confirm the change. What goes in the record?",
+    choices:["Delete the request and leave no record.","Mark the invoice verified and pay it.","Log the check, keep the payment held and give the manager the next action."],
+    correct:2,
+    retry:"Keep a traceable decision. No confirmed change means no update to the ledger and no payment release."
+  }
+];
+const get = id => document.getElementById(id);
+const progress = get("progress"), question = get("question"), choices = get("choices");
+const feedback = get("feedback"), record = get("record");
+let step = 0;
+function render(focus) {
+  choices.replaceChildren();
+  feedback.textContent = "";
+  record.hidden = step < steps.length;
+  if (step === steps.length) {
+    progress.textContent = "Drill complete";
+    question.textContent = "Held, checked, recorded.";
+  } else {
+    progress.textContent = "Decision " + (step + 1) + " of " + steps.length;
+    const entry = steps[step];
+    question.textContent = entry.question;
+    entry.choices.forEach((label,index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        if (index !== entry.correct) {
+          feedback.textContent = entry.retry;
+          return;
+        }
+        step += 1;
+        render(true);
+      });
+      choices.append(button);
+    });
+  }
+  if (focus) question.focus();
+}
+get("restart").addEventListener("click", () => {step = 0; render(true);});
+render(false);
+</script>
+</html>
